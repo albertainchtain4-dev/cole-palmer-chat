@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cole Palmer — FC 27 Assistant</title>
+<style>
+:root{color-scheme:dark;--bg:#090d12;--panel:#111923;--line:#253343;--text:#f2f6fa;--muted:#9aabba;--accent:#a8e6cf}
+*{box-sizing:border-box}html,body{height:100%;margin:0;font-family:Inter,Segoe UI,Arial,sans-serif;background:var(--bg);color:var(--text)}
+body{display:flex;align-items:center;justify-content:center;padding:16px}
+.app{width:min(900px,100%);height:min(820px,100%);display:flex;flex-direction:column;background:var(--panel);border:1px solid var(--line);border-radius:18px;overflow:hidden}
+header{padding:18px 22px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:12px}
+.avatar{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:#1d3b35;color:var(--accent);font-weight:800}
+h1{font-size:17px;margin:0}header p{font-size:12px;color:var(--muted);margin:4px 0 0}
+#messages{flex:1;overflow:auto;padding:22px;display:flex;flex-direction:column;gap:14px}
+.msg{max-width:82%;padding:12px 15px;border-radius:14px;line-height:1.45;white-space:pre-wrap}
+.bot{align-self:flex-start;background:#1a2632;border:1px solid var(--line)}
+.user{align-self:flex-end;background:#20473e}
+.msg img{display:block;max-width:min(260px,100%);max-height:220px;border-radius:9px;margin-top:8px}
+.notice{font-size:11px;color:var(--muted);text-align:center;padding:0 16px 10px}
+.composer{padding:14px;border-top:1px solid var(--line);display:flex;align-items:flex-end;gap:9px}
+textarea{flex:1;resize:none;min-height:48px;max-height:130px;border:1px solid var(--line);border-radius:13px;background:#0b121a;color:var(--text);padding:14px;font:inherit;outline:none}
+button,.filelabel{border:1px solid var(--line);background:#1b2935;color:var(--text);border-radius:12px;padding:12px 14px;font-size:14px;cursor:pointer}
+button.primary{background:var(--accent);color:#092018;border-color:var(--accent);font-weight:700}
+button:disabled{opacity:.45;cursor:not-allowed}
+.filelabel{display:grid;place-items:center;width:46px;height:48px;padding:0;font-size:20px}
+input[type=file]{display:none}
+@media(max-width:560px){body{padding:0}.app{height:100%;border-radius:0}.composer{gap:6px;padding:9px}button{padding:12px 10px}.msg{max-width:92%}}
+</style>
+</head>
+<body>
+<main class="app">
+<header><div class="avatar">CP</div><div><h1>Cole Palmer</h1><p>Independent FC 27 assistant concept</p></div></header>
+<section id="messages" aria-live="polite">
+<div class="msg bot">Alright, I'm Cole Palmer — your FC 27 assistant. Ask me about squads, tactics, players or game modes. This is currently a free interface demo, not connected to an AI service yet.</div>
+</section>
+<div class="notice">Fan-made project. Not affiliated with EA SPORTS or the real Cole Palmer.</div>
+<form class="composer" id="composer">
+<label class="filelabel" title="Attach an image">＋<input id="image" type="file" accept="image/*"></label>
+<button type="button" id="mic" title="Speak">🎙</button>
+<textarea id="prompt" rows="1" placeholder="Message Cole Palmer…" aria-label="Message"></textarea>
+<button class="primary" type="submit">Send</button>
+</form>
+</main>
+<script>
+const messages=document.getElementById('messages'),promptBox=document.getElementById('prompt'),imageInput=document.getElementById('image'),mic=document.getElementById('mic');
+let selectedImage=null;
+function addMessage(text,who='user',img=null){
+ const el=document.createElement('div');el.className='msg '+who;el.textContent=text;
+ if(img){const im=document.createElement('img');im.src=img;im.alt='Uploaded image';el.appendChild(im)}
+ messages.appendChild(el);messages.scrollTop=messages.scrollHeight;
+}
+imageInput.addEventListener('change',()=>{
+ const f=imageInput.files[0];if(!f)return;
+ const reader=new FileReader();reader.onload=()=>{selectedImage=reader.result;addMessage('Image attached. Add a message and press Send.','user',selectedImage)};reader.readAsDataURL(f);
+});
+document.getElementById('composer').addEventListener('submit',e=>{
+ e.preventDefault();const text=promptBox.value.trim();if(!text&&!selectedImage)return;
+ if(text)addMessage(text);
+ addMessage('This demo does not have an AI brain connected yet, so I cannot analyse your message or image. The chat layout, image attachment and browser voice controls are ready for the next step.','bot');
+ promptBox.value='';selectedImage=null;imageInput.value='';
+});
+const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
+if(SpeechRecognition){
+ const rec=new SpeechRecognition();rec.lang='en-GB';rec.interimResults=false;
+ mic.addEventListener('click',()=>{rec.start();mic.textContent='Listening…'});
+ rec.onresult=e=>{promptBox.value+=(promptBox.value?' ':'')+e.results[0][0].transcript;mic.textContent='🎙'};
+ rec.onerror=()=>{mic.textContent='🎙'};
+ rec.onend=()=>{mic.textContent='🎙'};
+}else{mic.disabled=true;mic.title='Speech recognition is not supported in this browser'}
+function speak(text){if('speechSynthesis'in window){speechSynthesis.cancel();speechSynthesis.speak(new SpeechSynthesisUtterance(text))}}
+</script>
+</body></html>
